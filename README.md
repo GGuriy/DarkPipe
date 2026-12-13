@@ -14,7 +14,7 @@
 <!-- Replace with actual screenshots once captured -->
 <!-- ![DarkPipe UI](docs/assets/screenshot-ui.png) -->
 
-**DarkPipe** brings the **scene-referred color pipeline** philosophy of *darktable* to real-time video grading — powered by **Rust**, **wgpu / WGSL compute shaders**, **egui**, and streaming **FFmpeg** I/O. It runs on Vulkan, DirectX 12, and Metal (including Apple Silicon), with zero CUDA/ROCm lock-in.
+**DarkPipe** is a non-destructive, **scene-referred** video color grader inspired by *darktable*. Built with **Rust**, **wgpu / WGSL compute shaders**, **egui**, and streaming **FFmpeg** I/O, it runs natively on Vulkan, DirectX 12, and Metal (including Apple Silicon) without CUDA or ROCm dependencies.
 
 ---
 
@@ -24,15 +24,15 @@
   - **Input Transform:** 16-bit `rgb48le` ingest with exact EOTF & gamut matrices for *sRGB / Rec.709*, *Sony S-Log3 (S-Gamut3.Cine)*, *Panasonic V-Log (V-Gamut)*, *ARRI LogC3 (AWG)*, and *Linear*.
   - **Exposure & Black Point:** linear scene exposure around `MIDDLE_GREY = 0.1845`.
   - **Color Calibration:** Bradford / CAT16 chromatic adaptation in LMS + 3×3 Channel Mixer with normalization.
-  - **Tone Equalizer:** 7-zone log-EV equalizer (−6 EV to +2 EV) with smooth Gaussian weights and edge-preserving mask smoothing.
+  - **Tone Equalizer:** 7-zone log-EV equalizer (-6 EV to +2 EV) with smooth Gaussian weights and edge-preserving mask smoothing.
   - **Color Balance RGB:** 4-Ways Color Wheels (Global Offset, Shadows Lift, Midtones Power, Highlights Gain), pivot contrast, and perceptual Vibrance / Chroma / Saturation in **OkLab**.
   - **Tone Mapper:** darktable-inspired **Sigmoid** (contrast, skew, preserve hue) plus **Filmic** / **Neutral Clip**.
   - **3D LUT (`.cube`):** 17/33/65³ tetrahedral interpolation in WGSL (pre- or post-tone mapper).
-  - **Output Polish:** Rec.2020 → sRGB/Rec.709 gamut compression, deterministic procedural film grain, and TPDF dithering.
+  - **Output Polish:** Rec.2020 to sRGB/Rec.709 gamut compression, deterministic procedural film grain, and TPDF dithering.
 - **GPU-Accelerated Video Scopes & Overlays:** RGB Histogram (log/linear), Luma Waveform (IRE), RGB Parade, Vectorscope (with skin-tone I-line), Split-View Before/After, Clipping/Zebra, and 8-zone False Color IRE.
 - **Zero-Copy Viewport & Streaming Media Engine:** byte-bounded LRU frame cache with background prefetch, proxy scaling (`Full`, `1/2`, `1/4`), frame-accurate cancellable scrubbing, and a 3-thread bounded-channel exporter (**H.264 High 8-bit**, **H.265 10-bit**, **ProRes 422 HQ**) with audio passthrough.
 - **Darktable Compatibility Bridge:** bake any `.darkpipe.json` grade into a `.cube` 3D LUT, or convert *darktable* `.xmp` styles into `.cube` via 16-bit HaldCLUT Level 8 (`darktable-cli`).
-- **Bit-Accurate CPU ↔ GPU Verification:** every WGSL shader has a pure-Rust reference in `darkpipe-core`, verified to **> 132 dB PSNR** with `0` NaN/Inf pixels.
+- **CPU/GPU Parity:** every WGSL shader has a pure-Rust reference in `darkpipe-core`, verified to **> 132 dB PSNR** with `0` NaN/Inf pixels.
 
 ---
 
@@ -40,7 +40,7 @@
 
 Measured on **AMD Radeon RX 590 8 GB (Polaris, Vulkan 1.3, `Rgba32Float`)** + Ryzen 5 5500 (stress pipeline: all 8 modules + 3D LUT + GPU scopes):
 
-| Resolution | GPU Compute (avg / p95) | Zero-Copy GUI FPS | CPU↔GPU Parity |
+| Resolution | GPU Compute (avg / p95) | Zero-Copy GUI FPS | CPU/GPU Parity |
 | :--- | :---: | :---: | :---: |
 | **1080p** (1920×1080) | **1.98 ms** / 2.42 ms | **~506 FPS** | 132.07 dB PSNR (`0` NaN/Inf) |
 | **4K** (3840×2160) | **16.97 ms** / 16.94 ms | **~59 FPS** | 132.07 dB PSNR (`0` NaN/Inf) |
@@ -52,7 +52,7 @@ Measured on **AMD Radeon RX 590 8 GB (Polaris, Vulkan 1.3, `Rgba32Float`)** + Ry
 ### Prerequisites
 - **GPU:** Vulkan 1.2+, DirectX 12, or Metal (automatically falls back from `Rgba32Float` to `Rgba16Float` if needed).
 - **FFmpeg & FFprobe:** available on `PATH` (full build with `libx264`, `libx265`, `prores_ks`).
-- **Optional:** `darktable-cli` (only required for `.xmp → .cube` conversion).
+- **Optional:** `darktable-cli` (only required for `.xmp` to `.cube` conversion).
 
 ### Download Prebuilt Binaries
 Grab the latest release for **Windows (x64)**, **Linux (x64)**, or **macOS (Apple Silicon)** from the [Releases](https://github.com/<GITHUB_USER>/DarkPipe/releases) page.
